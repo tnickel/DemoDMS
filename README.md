@@ -39,4 +39,4 @@ Das Projekt wurde in 4 Stufen von spezialisierten KI-Agenten aufgebaut:
 3. Das Web-UI ist unter `http://localhost:8081` erreichbar (Login: admin / admin123).
 
 ---
-*Entwickelt als Showcase-Projekt für die T.Nickel KI-Software-Schmiede.*
+*Entwickelt als persönliches Showcase-Projekt von Thomas Nickel.*

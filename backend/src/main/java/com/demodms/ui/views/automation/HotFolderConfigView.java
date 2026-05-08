@@ -11,6 +11,7 @@ import com.demodms.ui.widgets.Button;
 import com.demodms.ui.widgets.DataTable;
 import com.demodms.ui.widgets.SelectBox;
 import com.demodms.ui.widgets.TextInput;
+import com.demodms.ui.widgets.ToggleSwitch;
 
 import java.util.*;
 
@@ -32,6 +33,9 @@ public class HotFolderConfigView extends Widget {
     private final SelectBox operatorSelect;
     private final TextInput expectedValueInput;
     private final SelectBox targetFolderSelect;
+    
+    // AI Autopilot
+    private final ToggleSwitch autopilotToggle;
     
     // For rendering the rule list
     private List<Map<String, Object>> currentRules = new ArrayList<>();
@@ -79,6 +83,11 @@ public class HotFolderConfigView extends Widget {
         this.saveButton.setCssClass("btn-success");
         this.saveButton.setIcon("bi bi-plus-circle");
         this.saveButton.setOnClickListener(this::addRule);
+        
+        // Autopilot
+        this.autopilotToggle = new ToggleSwitch(id + "-autopilot", renderer, "KI Autopilot aktivieren (agorum core style)");
+        this.autopilotToggle.setCssClass("mt-4 mb-3 text-primary fw-bold fs-5");
+        this.autopilotToggle.setOnChangeListener(this::onAutopilotChanged);
     }
 
     @Override
@@ -93,6 +102,7 @@ public class HotFolderConfigView extends Widget {
         uiSession.registerWidget(expectedValueInput);
         uiSession.registerWidget(targetFolderSelect);
         uiSession.registerWidget(saveButton);
+        uiSession.registerWidget(autopilotToggle);
         
         loadData();
     }
@@ -133,10 +143,30 @@ public class HotFolderConfigView extends Widget {
                 }
             }
             
+            boolean isAuto = false;
+            if (f.getRules() != null && f.getRules().containsKey("is_ai_autopilot")) {
+                Object autoObj = f.getRules().get("is_ai_autopilot");
+                if (autoObj instanceof Boolean) isAuto = (Boolean) autoObj;
+            }
+            this.autopilotToggle.setChecked(isAuto);
+            
             loadFoldersForSelect();
             markDirty();
             if (getUiSession() != null) getUiSession().pushUpdates();
         });
+    }
+
+    private void onAutopilotChanged(boolean checked) {
+        if (editingFolder != null) {
+            Map<String, Object> rules = editingFolder.getRules();
+            if (rules == null) rules = new HashMap<>();
+            rules.put("is_ai_autopilot", checked);
+            editingFolder.setRules(rules);
+            hotFolderRepository.save(editingFolder);
+            this.autopilotToggle.setChecked(checked); // Update UI state
+            markDirty();
+            if (getUiSession() != null) getUiSession().pushUpdates();
+        }
     }
 
     private void addRule() {
@@ -237,9 +267,11 @@ public class HotFolderConfigView extends Widget {
     }
     
     private String renderEditMode() {
+        boolean isAuto = autopilotToggle.isChecked();
+        
         StringBuilder rulesHtml = new StringBuilder("<div class=\"list-group mb-4\">");
         if (currentRules.isEmpty()) {
-            rulesHtml.append("<div class=\"list-group-item text-muted\">Noch keine Regeln definiert.</div>");
+            rulesHtml.append("<div class=\"list-group-item text-muted\" style=\"background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);\">Noch keine Regeln definiert.</div>");
         } else {
             for (int i = 0; i < currentRules.size(); i++) {
                 Map<String, Object> rule = currentRules.get(i);
@@ -253,39 +285,67 @@ public class HotFolderConfigView extends Widget {
                     } catch(Exception e){}
                 }
                 
-                rulesHtml.append("<div class=\"list-group-item d-flex justify-content-between align-items-center\">")
+                rulesHtml.append("<div class=\"list-group-item d-flex justify-content-between align-items-center\" style=\"background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 5px; border-radius: 8px;\">")
                          .append("<div>")
-                         .append("<strong>WENN</strong> <code>").append(rule.get("metadataKey")).append("</code> ")
+                         .append("<strong class=\"text-info\">WENN</strong> <code>").append(rule.get("metadataKey")).append("</code> ")
                          .append("<em>").append(rule.get("operator")).append("</em> ")
                          .append("\"").append(rule.get("value")).append("\"<br/>")
                          .append("<span class=\"text-success\"><strong>DANN</strong> verschiebe nach: <i class='bi bi-folder'></i> ").append(targetFolderName).append("</span>")
                          .append("</div>")
-                         // Löschen Button: Workaround für dynamische Lösch-Action
-                         .append("<button class=\"btn btn-sm btn-danger\" data-aguila-click=\"true\" id=\"").append(getId()).append("-del-").append(i).append("\"><i class=\"bi bi-trash\"></i> Löschen</button>")
+                         .append("<button class=\"btn btn-sm btn-outline-danger\" data-aguila-click=\"true\" id=\"").append(getId()).append("-del-").append(i).append("\"><i class=\"bi bi-trash\"></i> Löschen</button>")
                          .append("</div>");
             }
         }
         rulesHtml.append("</div>");
 
-        return "<div id=\"" + getId() + "\" class=\"glass-panel\">" +
-               "<h2><i class=\"bi bi-sliders me-2\"></i>Regel-Editor: " + editingFolder.getName() + "</h2>" +
-               "<p class=\"text-muted\">Lege fest, wie KI-extrahierte Metadaten ausgewertet werden.</p>" +
-               backButton.render() +
-               
-               "<h4>Bestehende Regeln</h4>" +
-               rulesHtml.toString() +
-               
-               "<h4 class=\"mt-4\">Neue Regel hinzufügen</h4>" +
-               "<div class=\"card\"><div class=\"card-body\">" +
-               "<div class=\"row\">" +
-               "<div class=\"col-md-3\">" + metadataKeyInput.render() + "</div>" +
-               "<div class=\"col-md-3\">" + operatorSelect.render() + "</div>" +
-               "<div class=\"col-md-3\">" + expectedValueInput.render() + "</div>" +
-               "<div class=\"col-md-3\">" + targetFolderSelect.render() + "</div>" +
-               "</div>" +
-               "<div class=\"mt-3\">" + saveButton.render() + "</div>" +
-               "</div></div>" +
-               
-               "</div>";
+        StringBuilder html = new StringBuilder();
+        html.append("<div id=\"").append(getId()).append("\" class=\"glass-panel\" style=\"padding: 2rem;\">");
+        html.append("<div class=\"d-flex justify-content-between align-items-center mb-4\">");
+        html.append("<div>");
+        html.append("<h2 style=\"margin:0;\"><i class=\"bi bi-robot text-primary me-2\"></i>Regel-Editor: ").append(editingFolder.getName()).append("</h2>");
+        html.append("<p class=\"text-muted mt-2\">Konfiguriere das Dokumenten-Routing für diesen Hot-Folder.</p>");
+        html.append("</div>");
+        html.append("<div>").append(backButton.render()).append("</div>");
+        html.append("</div>");
+        
+        html.append("<hr style=\"border-color: rgba(255,255,255,0.1);\">");
+        
+        // Autopilot Toggle Sektion
+        html.append("<div style=\"background: rgba(6, 182, 212, 0.05); border: 1px solid rgba(6, 182, 212, 0.2); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;\">");
+        html.append("<div class=\"d-flex align-items-center gap-3\">");
+        html.append("<div style=\"font-size: 2.5rem; color: #06b6d4;\"><i class=\"bi bi-magic\"></i></div>");
+        html.append("<div>");
+        html.append(autopilotToggle.render());
+        html.append("<p class=\"text-muted\" style=\"margin:0; font-size: 0.95rem;\">Wenn der Autopilot aktiv ist, klassifiziert die KI das Dokument automatisch anhand des Kontexts in das am besten passende Verzeichnis. Du musst keine manuellen WENN/DANN-Bedingungen mehr schreiben.</p>");
+        html.append("</div>");
+        html.append("</div>");
+        html.append("</div>");
+
+        if (isAuto) {
+            // Autopilot ist aktiv
+            html.append("<div class=\"text-center py-5\" style=\"background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 12px;\">");
+            html.append("<i class=\"bi bi-check-circle-fill text-success\" style=\"font-size: 3rem; opacity: 0.8;\"></i>");
+            html.append("<h4 class=\"mt-3 text-success\">KI-Autopilot ist aktiv!</h4>");
+            html.append("<p class=\"text-muted mx-auto\" style=\"max-width: 600px;\">Alle Dokumente in diesem Hot-Folder werden nun vom <strong>Agorum-Style Smart Assistant</strong> analysiert. Die KI extrahiert den Text, vergleicht ihn mit allen verfügbaren Ordnern im DMS und sortiert das Dokument völlig autonom ein.</p>");
+            html.append("</div>");
+        } else {
+            // Manuelle Regeln
+            html.append("<h4><i class=\"bi bi-list-check me-2\"></i>Bestehende Regeln</h4>");
+            html.append(rulesHtml.toString());
+            
+            html.append("<h4 class=\"mt-5\"><i class=\"bi bi-plus-square-dotted me-2\"></i>Neue Regel hinzufügen</h4>");
+            html.append("<div class=\"card\" style=\"background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);\"><div class=\"card-body\">");
+            html.append("<div class=\"row g-3 align-items-end\">");
+            html.append("<div class=\"col-md-3\">").append(metadataKeyInput.render()).append("</div>");
+            html.append("<div class=\"col-md-3\">").append(operatorSelect.render()).append("</div>");
+            html.append("<div class=\"col-md-3\">").append(expectedValueInput.render()).append("</div>");
+            html.append("<div class=\"col-md-3\">").append(targetFolderSelect.render()).append("</div>");
+            html.append("</div>");
+            html.append("<div class=\"mt-4 text-end\">").append(saveButton.render()).append("</div>");
+            html.append("</div></div>");
+        }
+        
+        html.append("</div>");
+        return html.toString();
     }
 }

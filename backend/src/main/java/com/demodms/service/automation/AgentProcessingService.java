@@ -1,6 +1,8 @@
 package com.demodms.service.automation;
 
+import com.demodms.model.Folder;
 import com.demodms.model.HotFolder;
+import com.demodms.repository.FolderRepository;
 import com.demodms.service.DocumentService;
 import com.demodms.service.ai.DocumentParserService;
 import com.demodms.service.ai.DynamicAiProvider;
@@ -33,6 +35,7 @@ public class AgentProcessingService {
     private final DynamicAiProvider aiProvider;
     private final DocumentService documentService;
     private final com.demodms.service.AclService aclService;
+    private final FolderRepository folderRepository;
     private final ObjectMapper objectMapper;
 
     @Async
@@ -81,7 +84,37 @@ public class AgentProcessingService {
 
             // 3. Klassifizierung
             UUID targetFolderId = hotFolder.getTargetFolderId();
-            if (hotFolder.getRules() != null && hotFolder.getRules().containsKey("rules")) {
+            boolean isAuto = false;
+            
+            if (hotFolder.getRules() != null && Boolean.TRUE.equals(hotFolder.getRules().get("is_ai_autopilot"))) {
+                isAuto = true;
+                
+                // Agorum-style Smart Assistant Classification
+                StringBuilder folderList = new StringBuilder();
+                folderRepository.findAll().forEach(f -> {
+                    folderList.append("- ID: ").append(f.getId()).append(" | Name: ").append(f.getName()).append("\n");
+                });
+                
+                String autoPrompt = "Du bist ein intelligenter Dokumenten-Router (wie der Agorum Core Smart Assistant). " +
+                                    "Analysiere den folgenden Dokumententext und entscheide, in welchen der verfügbaren Zielordner er am besten passt.\n" +
+                                    "Verfügbare Ordner:\n" + folderList.toString() + "\n" +
+                                    "Dokumententext:\n" + text + "\n\n" +
+                                    "Antworte AUSSCHLIESSLICH mit der UUID des am besten passenden Ordners. " +
+                                    "Wenn keiner passt oder du unsicher bist, antworte mit 'NONE'. Verfasse keinen zusätzlichen Text.";
+                                    
+                String folderUuidResponse = chatClient.prompt().user(autoPrompt).call().content().trim();
+                
+                if (!"NONE".equalsIgnoreCase(folderUuidResponse) && folderUuidResponse.length() >= 32) {
+                    try {
+                        targetFolderId = UUID.fromString(folderUuidResponse.replace("\"", "").trim());
+                        log.info("KI Autopilot hat autonom entschieden: Verschiebe in Ordner {}", targetFolderId);
+                    } catch (Exception e) {
+                        log.warn("KI lieferte ungültige UUID für Autopilot: {}", folderUuidResponse);
+                    }
+                } else {
+                    log.info("KI Autopilot war unsicher ('NONE'), Dokument bleibt im Fallback-Ordner.");
+                }
+            } else if (hotFolder.getRules() != null && hotFolder.getRules().containsKey("rules")) {
                 Object rulesObj = hotFolder.getRules().get("rules");
                 if (rulesObj instanceof java.util.List) {
                     java.util.List<Map<String, Object>> ruleList = (java.util.List<Map<String, Object>>) rulesObj;
@@ -103,7 +136,7 @@ public class AgentProcessingService {
                             
                             if (matches && targetFolderStr != null && !targetFolderStr.isEmpty()) {
                                 targetFolderId = UUID.fromString(targetFolderStr);
-                                log.info("Regel hat gegriffen: {} {} {} -> Verschiebe nach {}", key, operator, expectedValue, targetFolderId);
+                                log.info("Manuelle Regel hat gegriffen: {} {} {} -> Verschiebe nach {}", key, operator, expectedValue, targetFolderId);
                                 break; // Erste zutreffende Regel gewinnt
                             }
                         }
