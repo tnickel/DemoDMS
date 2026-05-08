@@ -48,14 +48,27 @@ public class UiSession {
             return;
         }
         
-        if (widgetId != null && widgets.containsKey(widgetId)) {
-            Widget widget = widgets.get(widgetId);
-            widget.handleEvent(eventType, event);
+        if (widgetId != null) {
+            Widget targetWidget = widgets.get(widgetId);
             
-            // Render dirty widgets and push updates
-            pushUpdates();
-        } else {
-            log.warn("Event für unbekanntes Widget {}: {}", widgetId, eventType);
+            // Fallback für Sub-Elemente, z.B. view-explorer-folders-folder-123
+            if (targetWidget == null) {
+                int longestMatch = 0;
+                for (Widget w : widgets.values()) {
+                    String prefix = w.getId() + "-";
+                    if (widgetId.startsWith(prefix) && prefix.length() > longestMatch) {
+                        targetWidget = w;
+                        longestMatch = prefix.length();
+                    }
+                }
+            }
+            
+            if (targetWidget != null) {
+                targetWidget.handleEvent(eventType, event);
+                pushUpdates();
+            } else {
+                log.warn("Event für unbekanntes Widget {}: {}", widgetId, eventType);
+            }
         }
     }
 

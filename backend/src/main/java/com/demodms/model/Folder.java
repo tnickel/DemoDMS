@@ -31,6 +31,9 @@ public class Folder {
     @Column(nullable = false, length = 255)
     private String name;
 
+    @Column(name = "ai_instructions", columnDefinition = "TEXT")
+    private String aiInstructions;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Folder parent;

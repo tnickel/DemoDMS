@@ -8,7 +8,7 @@ Die Architektur demonstriert sichere Enterprise-Datenhaltung gepaart mit moderns
 
 - **Backend:** Java Spring Boot 3
 - **Datenbank & Vektor-Suche:** PostgreSQL 16 mit `pgvector`
-- **Sicherheit:** Stateless JWT-Authentifizierung & striktes ACL-Rechtesystem (Access Control Lists) nach agorum core Vorbild.
+- **Sicherheit:** Stateless JWT-Authentifizierung & striktes ACL-Rechtesystem (Access Control Lists) nach Enterprise-DMS-Vorbild.
 - **KI & LLM:** Spring AI (RAG Pipeline) angebunden an OpenRouter (z.B. Gemini 2.0 Flash)
 - **Frontend (UI):** Eigenes serverseitiges, WebSocket-basiertes "Aguila"-Framework (Ultra-Lightweight, < 5KB JavaScript)
 

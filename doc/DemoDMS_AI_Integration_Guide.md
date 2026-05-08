@@ -1,6 +1,6 @@
 # DemoDMS - KI Integrations- & Architektur-Dokumentation
 
-Dieses Dokument richtet sich an KI-Agenten und Entwickler, die das DemoDMS-System verstehen, in eine Homepage einbinden oder erweitern möchten. Das Projekt ist ein "Mini-DMS" (Dokumentenmanagementsystem), inspiriert von der Architektur von agorum core, entwickelt in vier spezialisierten Stufen.
+Dieses Dokument richtet sich an KI-Agenten und Entwickler, die das DemoDMS-System verstehen, in eine Homepage einbinden oder erweitern möchten. Das Projekt ist ein "Mini-DMS" (Dokumentenmanagementsystem) mit moderner Enterprise-Architektur, entwickelt in vier spezialisierten Stufen.
 
 ## 1. Systemübersicht & Tech-Stack
 

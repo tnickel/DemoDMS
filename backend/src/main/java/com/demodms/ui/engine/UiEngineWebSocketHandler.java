@@ -9,6 +9,7 @@ import com.demodms.service.ai.RagService;
 import com.demodms.ui.views.AiAssistantView;
 import com.demodms.ui.views.DashboardView;
 import com.demodms.ui.views.ExplorerView;
+import com.demodms.ui.views.SearchView;
 import com.demodms.ui.views.automation.HotFolderConfigView;
 import com.demodms.ui.views.automation.AgentMonitorView;
 import com.demodms.ui.widgets.AppShell;
@@ -65,6 +66,8 @@ public class UiEngineWebSocketHandler extends TextWebSocketHandler {
                 appShell.setActiveView("dashboard", new DashboardView("view-dashboard", thymeleafRenderer, documentService));
             } else if ("nav-explorer".equals(navId)) {
                 appShell.setActiveView("explorer", new ExplorerView("view-explorer", thymeleafRenderer, documentService, folderRepository));
+            } else if ("nav-search".equals(navId)) {
+                appShell.setActiveView("search", new SearchView("view-search", thymeleafRenderer, documentService));
             } else if ("nav-hotfolders".equals(navId)) {
                 appShell.setActiveView("hotfolders", new HotFolderConfigView("view-hotfolders", thymeleafRenderer, hotFolderRepository, folderRepository));
             } else if ("nav-monitor".equals(navId)) {

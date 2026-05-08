@@ -25,6 +25,7 @@ public class DocumentService {
     private final FolderRepository folderRepository;
     private final UserRepository userRepository;
     private final StorageService storageService;
+    private final com.demodms.repository.AgentAuditLogRepository agentAuditLogRepository;
     private final AuditService auditService;
     private final com.demodms.service.ai.DocumentParserService documentParserService;
     private final com.demodms.service.ai.RagService ragService;
@@ -179,6 +180,21 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
+    public long countAll() {
+        return documentRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public long countByFolder(UUID folderId) {
+        return documentRepository.countByFolderId(folderId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Document> searchAll() {
+        return documentRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
     public List<DocumentVersion> getVersions(UUID documentId) {
         return versionRepository.findByDocumentIdOrderByVersionNumberDesc(documentId);
     }
@@ -203,6 +219,7 @@ public class DocumentService {
             throw ApiException.gobdViolation("Revisionssicheres Dokument darf nicht gelöscht werden.");
         }
         try { storageService.delete(doc.getFilePath()); } catch (IOException e) { log.warn("File delete failed", e); }
+        agentAuditLogRepository.nullifyDocumentReferences(documentId);
         documentRepository.delete(doc);
         auditService.log(userId, "delete", "DOCUMENT", documentId);
     }

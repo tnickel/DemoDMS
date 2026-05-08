@@ -88,6 +88,7 @@ const AguilaClient = {
             const target = e.target.closest('[data-aguila-click]');
             if (target) {
                 e.preventDefault();
+                e.stopPropagation();
                 const widgetId = target.getAttribute('id');
                 // Lese eventuelle Form-Daten aus
                 const payload = {};
@@ -121,7 +122,7 @@ const AguilaClient = {
             const target = e.target.closest('[data-aguila-input]');
             if (target) {
                 const widgetId = target.getAttribute('id');
-                this.sendEvent('input', widgetId, { value: target.value });
+                this.sendEvent('input', widgetId, { value: e.target.value });
             }
         });
         

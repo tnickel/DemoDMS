@@ -85,7 +85,7 @@ public class HotFolderConfigView extends Widget {
         this.saveButton.setOnClickListener(this::addRule);
         
         // Autopilot
-        this.autopilotToggle = new ToggleSwitch(id + "-autopilot", renderer, "KI Autopilot aktivieren (agorum core style)");
+        this.autopilotToggle = new ToggleSwitch(id + "-autopilot", renderer, "KI Autopilot aktivieren");
         this.autopilotToggle.setCssClass("mt-4 mb-3 text-primary fw-bold fs-5");
         this.autopilotToggle.setOnChangeListener(this::onAutopilotChanged);
     }
@@ -326,7 +326,7 @@ public class HotFolderConfigView extends Widget {
             html.append("<div class=\"text-center py-5\" style=\"background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 12px;\">");
             html.append("<i class=\"bi bi-check-circle-fill text-success\" style=\"font-size: 3rem; opacity: 0.8;\"></i>");
             html.append("<h4 class=\"mt-3 text-success\">KI-Autopilot ist aktiv!</h4>");
-            html.append("<p class=\"text-muted mx-auto\" style=\"max-width: 600px;\">Alle Dokumente in diesem Hot-Folder werden nun vom <strong>Agorum-Style Smart Assistant</strong> analysiert. Die KI extrahiert den Text, vergleicht ihn mit allen verfügbaren Ordnern im DMS und sortiert das Dokument völlig autonom ein.</p>");
+            html.append("<p class=\"text-muted mx-auto\" style=\"max-width: 600px;\">Alle Dokumente in diesem Hot-Folder werden nun vom <strong>DemoDMS Smart Assistant</strong> analysiert. Die KI extrahiert den Text, vergleicht ihn mit allen verfügbaren Ordnern im DMS und sortiert das Dokument völlig autonom ein.</p>");
             html.append("</div>");
         } else {
             // Manuelle Regeln

@@ -14,6 +14,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     List<Document> findByFolderId(UUID folderId);
 
+    long countByFolderId(UUID folderId);
+
     @Query("SELECT d FROM Document d WHERE d.folder IS NULL")
     List<Document> findRootDocuments();
 

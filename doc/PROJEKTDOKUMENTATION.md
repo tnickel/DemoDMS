@@ -1,6 +1,6 @@
 # DemoDMS – Projektdokumentation
 
-> **Mini-DMS (Dokumentenmanagementsystem)** angelehnt an die Architektur von [agorum core](https://www.agorum.com/)
+> **Mini-DMS (Dokumentenmanagementsystem)** mit moderner Enterprise-Architektur
 > Erstellt am: 01.05.2026
 
 ---
@@ -33,7 +33,7 @@ DemoDMS/
 │   │   └── RULES.md                         ← Projektweite Architektur-Regeln
 │   │
 │   └── skills/
-│       ├── build-mini-agorum/
+│       ├── build-mini-dms/
 │       │   └── SKILL.md                     ← Master-Skill (Orchestrierung)
 │       │
 │       ├── stufe-1-core/
@@ -223,13 +223,13 @@ In `.agents/rules/RULES.md` sind verbindliche Vorgaben für alle Agenten definie
 
 ## 6. Master-Skill (Orchestrierung)
 
-Der Skill `build-mini-agorum` dient als übergeordneter Orchestrator. Er definiert:
+Der Skill `build-mini-dms` dient als übergeordneter Orchestrator. Er definiert:
 
 - Die **Ausführungsreihenfolge** der 4 Stufen
 - Die **Agentenzuordnung** pro Stufe
 - Die **Startanweisung** für Antigravity:
 
-> *"Führe die Architektur-Schritte aus dem Skill 'build-mini-agorum' der Reihe nach aus.
+> *"Führe die Architektur-Schritte aus dem Skill 'build-mini-dms' der Reihe nach aus.
 > Beginne mit Stufe 1, erstelle den Code und liefere mir nach jeder Stufe ein Artefakt zur Überprüfung."*
 
 ---

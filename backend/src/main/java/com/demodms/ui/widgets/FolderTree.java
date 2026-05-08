@@ -23,6 +23,9 @@ public class FolderTree extends Widget {
     @Getter @Setter
     private UUID activeFolderId;
     
+    @Getter @Setter
+    private Map<UUID, Long> documentCounts = new HashMap<>();
+    
     @Setter
     private Consumer<UUID> onFolderSelected;
 
@@ -53,6 +56,7 @@ public class FolderTree extends Widget {
         vars.put("id", getId());
         vars.put("folders", folders);
         vars.put("activeFolderId", activeFolderId);
+        vars.put("documentCounts", documentCounts);
         return renderer.renderFragment("widgets", "folderTree", vars);
     }
 }

@@ -27,9 +27,9 @@ public class ThymeleafRenderer {
         if (variables != null) {
             context.setVariables(variables);
         }
-        // Thymeleaf 3 nutzt die Syntax "~{template :: fragment}" nicht mehr direkt in der Engine API
-        // Wir übergeben den Selector direkt.
-        // Bei SpringTemplateEngine + Thymeleaf 3 gibt es den process mit Fragment-Selector.
-        return templateEngine.process(template, java.util.Set.of(fragment), context);
+        // In Thymeleaf 3 müssen wir den korrekten DOM-Selector für das Attribut th:fragment verwenden.
+        // Der Selector "[th:fragment='Name']" oder "//*[@th:fragment='Name']" wählt exakt das Fragment aus.
+        String selector = "[th:fragment='" + fragment + "']";
+        return templateEngine.process(template, java.util.Set.of(selector), context);
     }
 }

@@ -43,9 +43,7 @@ public class DashboardView extends Widget {
     }
 
     private void loadData() {
-        // Zähle Dokumente (fürs Demo einfach alle zählen, oder per Service eine Count-Methode aufrufen)
-        // Hier holen wir einfach die Root-Dokumente als Beispiel
-        totalDocuments = documentService.getByFolder(null).size();
+        totalDocuments = (int) documentService.countAll();
         markDirty();
     }
 

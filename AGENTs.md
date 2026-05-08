@@ -1,6 +1,6 @@
 # DemoDMS – Virtuelles Entwicklungsteam
 
-Dieses Projekt baut ein Mini-DMS (Dokumentenmanagementsystem) angelehnt an die Architektur von agorum core. Die Entwicklung erfolgt in 4 Stufen durch spezialisierte KI-Agenten.
+Dieses Projekt baut ein Mini-DMS (Dokumentenmanagementsystem) mit moderner Enterprise-Architektur. Die Entwicklung erfolgt in 4 Stufen durch spezialisierte KI-Agenten.
 
 ---
 

@@ -57,6 +57,17 @@ public class AgentProcessingService {
         try {
             // 1. Text extrahieren
             String text = documentParserService.extractText(new FileInputStream(file.toFile()), file.getFileName().toString());
+            log.info("Extrahierter Text aus {} ({} Zeichen): {}", file.getFileName(), text.length(), 
+                     text.length() > 500 ? text.substring(0, 500) + "..." : text);
+            
+            // Fallback für Bild-PDFs (Scans ohne OCR-Text)
+            if (text.isEmpty() || text.length() < 20) {
+                String filename = file.getFileName().toString();
+                text = "Dateiname: " + filename + "\n" +
+                       "Hinweis: Dieses Dokument ist ein gescanntes Bild-PDF ohne extrahierbaren Text. " +
+                       "Bitte klassifiziere anhand des Dateinamens und der Dateiendung.";
+                log.warn("Kein Text extrahierbar aus {} - verwende Dateinamen als Fallback für Klassifizierung", filename);
+            }
             
             agentAuditService.logAction(agentName, "text_extracted", hotFolder.getId(), null, 
                 file.toString(), null, null, "success", null, (int)(System.currentTimeMillis() - startTime), hotFolder.getOwnerUserId());
@@ -89,20 +100,29 @@ public class AgentProcessingService {
             if (hotFolder.getRules() != null && Boolean.TRUE.equals(hotFolder.getRules().get("is_ai_autopilot"))) {
                 isAuto = true;
                 
-                // Agorum-style Smart Assistant Classification
+                // DemoDMS Smart Assistant Classification
                 StringBuilder folderList = new StringBuilder();
                 folderRepository.findAll().forEach(f -> {
-                    folderList.append("- ID: ").append(f.getId()).append(" | Name: ").append(f.getName()).append("\n");
+                    folderList.append("- ID: ").append(f.getId()).append(" | Name: ").append(f.getName());
+                    if (f.getAiInstructions() != null && !f.getAiInstructions().trim().isEmpty()) {
+                        folderList.append(" | Regeln für diesen Ordner: ").append(f.getAiInstructions().trim());
+                    }
+                    folderList.append("\n");
                 });
                 
-                String autoPrompt = "Du bist ein intelligenter Dokumenten-Router (wie der Agorum Core Smart Assistant). " +
+                String autoPrompt = "Du bist ein intelligenter Dokumenten-Router (DemoDMS Smart Assistant). " +
                                     "Analysiere den folgenden Dokumententext und entscheide, in welchen der verfügbaren Zielordner er am besten passt.\n" +
+                                    "WICHTIG: Wenn der Dokumententext leer ist oder nur den Dateinamen enthält, " +
+                                    "nutze den Dateinamen als wichtigsten Hinweis zur Klassifizierung. " +
+                                    "Begriffe wie 'Analyse', 'Befund', 'Labor', 'Blut' deuten auf medizinische Dokumente hin. " +
+                                    "Wähle im Zweifelsfall den spezifischeren Ordner, nicht den allgemeinen Auffangordner.\n" +
                                     "Verfügbare Ordner:\n" + folderList.toString() + "\n" +
                                     "Dokumententext:\n" + text + "\n\n" +
                                     "Antworte AUSSCHLIESSLICH mit der UUID des am besten passenden Ordners. " +
                                     "Wenn keiner passt oder du unsicher bist, antworte mit 'NONE'. Verfasse keinen zusätzlichen Text.";
                                     
                 String folderUuidResponse = chatClient.prompt().user(autoPrompt).call().content().trim();
+                log.info("KI Autopilot Antwort für Klassifizierung: '{}'", folderUuidResponse);
                 
                 if (!"NONE".equalsIgnoreCase(folderUuidResponse) && folderUuidResponse.length() >= 32) {
                     try {
