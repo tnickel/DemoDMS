@@ -91,6 +91,10 @@ const AguilaClient = {
                 const widgetId = target.getAttribute('id');
                 // Lese eventuelle Form-Daten aus
                 const payload = {};
+                
+                // Dataset-Attribute übernehmen (hilfreich für data-action, data-id etc.)
+                payload.dataset = {...target.dataset};
+
                 if (target.dataset.aguilaInclude) {
                     const includeEl = document.getElementById(target.dataset.aguilaInclude);
                     if (includeEl) {

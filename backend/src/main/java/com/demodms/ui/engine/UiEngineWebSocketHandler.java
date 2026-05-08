@@ -66,7 +66,7 @@ public class UiEngineWebSocketHandler extends TextWebSocketHandler {
             } else if ("nav-explorer".equals(navId)) {
                 appShell.setActiveView("explorer", new ExplorerView("view-explorer", thymeleafRenderer, documentService, folderRepository));
             } else if ("nav-hotfolders".equals(navId)) {
-                appShell.setActiveView("hotfolders", new HotFolderConfigView("view-hotfolders", thymeleafRenderer, hotFolderRepository));
+                appShell.setActiveView("hotfolders", new HotFolderConfigView("view-hotfolders", thymeleafRenderer, hotFolderRepository, folderRepository));
             } else if ("nav-monitor".equals(navId)) {
                 appShell.setActiveView("monitor", new AgentMonitorView("view-monitor", thymeleafRenderer, agentAuditLogRepository));
             } else if ("nav-ai".equals(navId)) {

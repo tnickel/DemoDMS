@@ -80,12 +80,35 @@ public class AgentProcessingService {
                 file.toString(), null, metadata, "success", null, (int)(System.currentTimeMillis() - startTime), hotFolder.getOwnerUserId());
 
             // 3. Klassifizierung
-            // Für das Demo: Wir speichern es einfach im Target Folder, der konfiguriert ist,
-            // und überschreiben das durch einfache JSONB Regeln, falls vorhanden.
             UUID targetFolderId = hotFolder.getTargetFolderId();
             if (hotFolder.getRules() != null && hotFolder.getRules().containsKey("rules")) {
-                // Dummy Rule Engine: Wenn Regel greift, dann target_folder überschreiben
-                // In einer echten Umgebung würde hier z.B. JSONPath genutzt werden.
+                Object rulesObj = hotFolder.getRules().get("rules");
+                if (rulesObj instanceof java.util.List) {
+                    java.util.List<Map<String, Object>> ruleList = (java.util.List<Map<String, Object>>) rulesObj;
+                    for (Map<String, Object> rule : ruleList) {
+                        String key = (String) rule.get("metadataKey");
+                        String operator = (String) rule.get("operator");
+                        String expectedValue = (String) rule.get("value");
+                        String targetFolderStr = (String) rule.get("targetFolderId");
+                        
+                        if (key != null && metadata.containsKey(key)) {
+                            String actualValue = String.valueOf(metadata.get(key));
+                            boolean matches = false;
+                            
+                            if ("EQUALS".equalsIgnoreCase(operator) && actualValue.equalsIgnoreCase(expectedValue)) {
+                                matches = true;
+                            } else if ("CONTAINS".equalsIgnoreCase(operator) && actualValue.toLowerCase().contains(expectedValue.toLowerCase())) {
+                                matches = true;
+                            }
+                            
+                            if (matches && targetFolderStr != null && !targetFolderStr.isEmpty()) {
+                                targetFolderId = UUID.fromString(targetFolderStr);
+                                log.info("Regel hat gegriffen: {} {} {} -> Verschiebe nach {}", key, operator, expectedValue, targetFolderId);
+                                break; // Erste zutreffende Regel gewinnt
+                            }
+                        }
+                    }
+                }
             }
 
             // 4. In DMS importieren
