@@ -1,0 +1,38 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# VS Code
+.vscode/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Temp Storage & Data
+backend/storage/
+backend/pgdata/
+*.db
+*.sqlite
+
+# AntiGravity / Demo temp
+.agents/
+.antigravityignore
+CheckDb.java

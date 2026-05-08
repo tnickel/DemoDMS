@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: demodms-postgres
+    environment:
+      POSTGRES_DB: demodms
+      POSTGRES_USER: demodms
+      POSTGRES_PASSWORD: demodms_secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - demodms_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demodms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  demodms_pgdata:

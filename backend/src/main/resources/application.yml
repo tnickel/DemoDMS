@@ -1,0 +1,73 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/demodms
+    username: demodms
+    password: demodms_secret
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  ai:
+    openai:
+      api-key: DUMMY_KEY
+
+# JWT Configuration
+app:
+  jwt:
+    secret: "CHANGE_ME_IN_PRODUCTION_min_32_chars_long_secret_key_here_1234567890"
+    expiration-ms: 86400000
+  storage:
+    path: "./storage"
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /api/docs
+
+
+logging:
+  level:
+    com.demodms: DEBUG
+    org.springframework.security: INFO
+
+---
+# Dev-Profil mit H2 (wenn PostgreSQL nicht verfügbar)
+spring:
+  config:
+    activate:
+      on-profile: h2dev
+  datasource:
+    url: jdbc:h2:file:./data/demodms;MODE=PostgreSQL;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

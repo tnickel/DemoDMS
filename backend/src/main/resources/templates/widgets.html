@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Widgets Components</title>
+</head>
+<body>
+
+<!-- ============================================== -->
+<!-- TEXT INPUT WIDGET                              -->
+<!-- ============================================== -->
+<div th:fragment="textInput" th:id="${id}" class="mb-3" data-aguila-input="true">
+    <label th:if="${label != null}" class="form-label" th:text="${label}"></label>
+    <input type="text" class="form-control" th:id="${id + '-field'}"
+           th:value="${value}" 
+           th:placeholder="${placeholder}"
+           th:disabled="${disabled}" />
+    <div th:if="${error != null}" class="text-danger small mt-1" th:text="${error}"></div>
+</div>
+
+<!-- ============================================== -->
+<!-- BUTTON WIDGET (e.g. for actions)               -->
+<!-- ============================================== -->
+<button th:fragment="button" th:id="${id}" 
+        class="btn" th:classappend="${cssClass != null ? cssClass : 'btn-primary'}"
+        data-aguila-click="true" 
+        th:data-aguila-form="${formId}"
+        th:disabled="${disabled}">
+    <i th:if="${icon != null}" th:class="${icon} + ' me-1'"></i>
+    <span th:text="${label}"></span>
+</button>
+
+<!-- ============================================== -->
+<!-- DASHBOARD VIEW ROOT                            -->
+<!-- ============================================== -->
+<div th:fragment="dashboardView" th:id="${id}" class="glass-panel">
+    <h2 class="mb-4"><i class="bi bi-house-door me-2"></i>Dashboard</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Dokumente</h5>
+                    <p class="card-text display-6" th:text="${totalDocuments}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <h4>Aktionen</h4>
+            <!-- Render Child Widgets here (e.g. Buttons) -->
+            <div th:each="widget : ${children}" th:utext="${widget.render()}"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- MAIN APP SHELL (Ersatz für den "Warte auf Init" Text) -->
+<!-- ============================================== -->
+<div th:fragment="appShell" id="app" class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 mb-4">
+            <div class="glass-panel h-100 p-3">
+                <h4 class="text-primary fw-bold mb-4"><i class="bi bi-hexagon-fill me-2"></i>DemoDMS</h4>
+                <div class="nav flex-column nav-pills">
+                    <button class="nav-link text-start" th:classappend="${activeView == 'dashboard' ? 'active' : ''}" data-aguila-click="true" id="nav-dashboard"><i class="bi bi-house me-2"></i>Dashboard</button>
+                    <button class="nav-link text-start" th:classappend="${activeView == 'explorer' ? 'active' : ''}" data-aguila-click="true" id="nav-explorer"><i class="bi bi-folder2-open me-2"></i>Explorer</button>
+                    <button class="nav-link text-start" th:classappend="${activeView == 'search' ? 'active' : ''}" data-aguila-click="true" id="nav-search"><i class="bi bi-search me-2"></i>Suche</button>
+                    <button class="nav-link text-start" th:classappend="${activeView == 'ai' ? 'active' : ''}" data-aguila-click="true" id="nav-ai"><i class="bi bi-robot me-2"></i>KI-Assistent</button>
+                    <hr class="my-2">
+                    <button class="nav-link text-start" th:classappend="${activeView == 'hotfolders' ? 'active' : ''}" data-aguila-click="true" id="nav-hotfolders"><i class="bi bi-folder-symlink me-2"></i>Hot Folders</button>
+                    <button class="nav-link text-start" th:classappend="${activeView == 'monitor' ? 'active' : ''}" data-aguila-click="true" id="nav-monitor"><i class="bi bi-activity me-2"></i>Agenten Monitor</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area wo die Views gerendert werden -->
+        <div class="col-md-9 col-lg-10">
+            <div th:utext="${mainView.render()}"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- FOLDER TREE WIDGET                             -->
+<!-- ============================================== -->
+<div th:fragment="folderTree" th:id="${id}" class="glass-panel mb-3">
+    <h5 class="mb-3"><i class="bi bi-folder me-2"></i>Ordner</h5>
+    <div class="list-group list-group-flush">
+        <button th:each="folder : ${folders}" 
+                class="list-group-item list-group-item-action folder-item"
+                th:classappend="${folder.id == activeFolderId ? 'active' : ''}"
+                data-aguila-click="true" 
+                th:id="${id + '-folder-' + folder.id}">
+            <i class="bi bi-folder2 me-2"></i>
+            <span th:text="${folder.name}"></span>
+        </button>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- DATA TABLE WIDGET                              -->
+<!-- ============================================== -->
+<div th:fragment="dataTable" th:id="${id}" class="table-responsive glass-panel">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th th:each="col : ${columns}" th:text="${col}"></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="row, rowStat : ${rows}" class="doc-row" data-aguila-click="true" th:id="${id + '-row-' + rowStat.index}">
+                <td th:each="cell : ${row}" th:utext="${cell}"></td>
+            </tr>
+            <tr th:if="${rows.empty}">
+                <td th:colspan="${columns.size()}" class="text-center text-muted py-4">Keine Einträge gefunden.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============================================== -->
+<!-- AI ASSISTANT VIEW                              -->
+<!-- ============================================== -->
+<div th:fragment="aiAssistantView" th:id="${id}" class="glass-panel">
+    <h2 class="mb-4"><i class="bi bi-robot me-2"></i>KI-Assistent</h2>
+    
+    <div class="row">
+        <!-- Links: Chat -->
+        <div class="col-md-8">
+            <div class="chat-container mb-3 p-3 bg-white rounded shadow-sm" style="height: 400px; overflow-y: auto; display: flex; flex-direction: column;">
+                <div th:each="msg : ${chatHistory}" class="mb-3 p-2 rounded" 
+                     th:classappend="${msg.role == 'user' ? 'bg-primary text-white align-self-end' : 'bg-light text-dark align-self-start'}"
+                     style="max-width: 80%;">
+                    <div class="small fw-bold mb-1" th:text="${msg.role == 'user' ? 'Du' : 'KI Assistant'}"></div>
+                    <div th:text="${msg.text}"></div>
+                </div>
+                <div th:if="${chatHistory.empty}" class="text-center text-muted my-auto">
+                    Stelle eine Frage zu deinen Dokumenten. Die KI hat nur Zugriff auf Daten, für die du Leserechte hast.
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="flex-grow-1" th:utext="${chatInputHtml}"></div>
+                <div style="margin-top: 32px;" th:utext="${sendChatBtnHtml}"></div>
+            </div>
+        </div>
+        
+        <!-- Rechts: Konfiguration -->
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded border" th:id="${configFormId}">
+                <h5 class="mb-3"><i class="bi bi-gear me-2"></i>LLM Setup</h5>
+                <p class="small text-muted">Konfiguriere hier deinen OpenRouter Zugang. Die Daten werden verschlüsselt in der Datenbank gespeichert.</p>
+                <div th:utext="${apiKeyInputHtml}"></div>
+                <div th:utext="${modelInputHtml}"></div>
+                <div th:utext="${saveConfigBtnHtml}"></div>
+                
+                <div th:if="${statusMessage != null}" 
+                     class="alert mt-2 p-2 small" 
+                     th:classappend="${isError} ? 'alert-danger' : 'alert-success'"
+                     th:text="${statusMessage}">
+                </div>
+                <hr>
+                <div class="alert alert-info small py-2">
+                    <i class="bi bi-info-circle me-1"></i> Nutze z.B. <code>google/gemini-2.0-flash-exp:free</code> für kostenlose Tests.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="fileUpload" th:id="${id}" class="mb-3 p-4 border rounded text-center bg-white shadow-sm" style="border-style: dashed !important; border-width: 2px !important; border-color: #dee2e6 !important;">
+    <i class="bi bi-cloud-arrow-up display-4 text-primary mb-2"></i>
+    <h5>Datei hochladen</h5>
+    <p class="text-muted small mb-3">Klicken oder Datei hier ablegen</p>
+    <input type="file" class="d-none" th:id="${id + '-input'}" data-aguila-change="true" />
+    <button class="btn btn-outline-primary" onclick="document.getElementById(this.getAttribute('data-target')).click()" th:data-target="${id + '-input'}">
+        Durchsuchen...
+    </button>
+    <div th:if="${uploadProgress != null}" class="progress mt-3" style="height: 5px;">
+        <div class="progress-bar" role="progressbar" th:style="'width: ' + ${uploadProgress} + '%'"></div>
+    </div>
+</div>
+
+</body>
+</html>
